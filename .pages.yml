@@ -32,6 +32,8 @@ content:
             - { value: "konfekt", label: "Konfekt" }
       - { name: bilder, label: Bilder (første vises som hovedbilde), type: image, list: true }
       - { name: innhold, label: "Oppskrift (ingredienser og fremgangsmåte)", type: rich-text }
+      - { name: bildekreditt, label: "Fotokreditt (kun hvis bildet er lånt, f.eks. Foto: Navn, CC BY 2.0)", type: string }
+      - { name: bildekilde, label: Lenke til bildets kilde, type: string }
       - { name: dato, label: Dato lagt inn (nyeste vises først på forsiden), type: date }
   - name: kategorier
     label: Kategorier

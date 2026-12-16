@@ -106,6 +106,7 @@ section{padding:48px 0}
 .rec .pic img{width:100%}
 .rec .pic .more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .rec .pic .more img{aspect-ratio:1;object-fit:cover}
+.credit{font-size:13px;color:var(--mute);margin:6px 0 0}.credit a{color:inherit}
 .rec h1{font-size:clamp(36px,4.6vw,54px)}
 .card-box{border:2px solid var(--plum);padding:22px 26px;margin-top:12px}
 .card-box>.script{display:block;font-size:30px;line-height:1;margin-bottom:4px}
@@ -252,6 +253,7 @@ function recipe(id){
   const rel=R.filter(x=>x.cat===r.cat&&x.id!==r.id&&x.imgs[0]).slice(0,4);
   app.innerHTML=`<div class="wrap"><div class="rec">
     <div class="pic">${r.imgs[0]?`<img src="${esc(r.imgs[0])}" alt="${esc(r.title)}">`:`<div class="card"><div class="ph" style="aspect-ratio:4/3">${ICON}</div></div>`}
+      ${r.credit?`<p class="credit">${/^https:\/\//.test(r.creditUrl||'')?`<a href="${esc(r.creditUrl)}" rel="noopener">${esc(r.credit)}</a>`:esc(r.credit)}</p>`:''}
       ${r.imgs.length>1?`<div class="more">${r.imgs.slice(1).map(i=>`<img loading="lazy" src="${esc(i)}" alt="">`).join('')}</div>`:''}</div>
     <div>
       <div class="crumb"><a href="#">Forside</a> › <a href="#${c?.id}">${esc(c?.name)}</a>${sn?` › ${esc(sn)}`:''}</div>
@@ -280,7 +282,7 @@ function route(){
 addEventListener('hashchange',route);
 document.getElementById('sbtn').onclick=()=>{if(location.hash&&location.hash!=='#'){location.hash='';setTimeout(()=>document.getElementById('q')?.focus(),50)}else{document.getElementById('q')?.focus()}};
 
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;document.getElementById('cnt').textContent=Math.floor(d.recipes.length/10)*10;route()}).catch(()=>{app.innerHTML='<div class="wrap" style="padding:60px 20px">Kunne ikke laste oppskriftene.</div>'});
+fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;document.getElementById('cnt').textContent=Math.floor(d.recipes.length/10)*10;route()}).catch(()=>{app.innerHTML='<div class="wrap" style="padding:60px 20px">Kunne ikke laste oppskriftene.</div>'});
 
 }
 </script>

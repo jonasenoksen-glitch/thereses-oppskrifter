@@ -1,8 +1,12 @@
 {
   "tittel": "Smuldrepai med epler og bær",
   "kategori": "kaker",
-  "bilder": [],
+  "bilder": [
+    "img/smuldrepai-med-epler-og-baer.jpg"
+  ],
   "innhold": "<ul><li>100 g smør, i terninger</li><li>75 g brunt sukker</li><li>1 ts vaniljesukker</li><li>100 g hvetemel</li><li>50 g lettkokte havregryn</li><li>50 g mandler, hakket</li><li>2-3 epler, i terninger uten skall</li><li>150-200 g friske eller frosne (opptinte) bær</li><li>vaniljeis, krem eller kesam</li></ul><p>Kjør smør, sukker og vaniljesukker i kjøkkenmaskinen, til det får en kremet konsistens. Tilsett havregryn, hvetemel og hakkede mandler, og rør godt sammen. Dette kan du godt gjøre klart i god tid før servering.</p><p>Smør en stor ildfast form eller 6 porsjonsformer. Ha i eplebitene og bærene, og fordel smuldredeigen over.</p><p>Stekes ved 200 grader i 20-30 minutter, til frukten er myk og kaketoppingen er sprø og gyllen. Lager du en stor pai må du påregne lengre steketid enn hvis du steker paien i porsjonsformer.</p><p>Serveres lun med vaniljeis, kesam, eller krem som tilbehør.</p>",
   "dato": "",
-  "nr": 84
+  "nr": 84,
+  "bildekreditt": "Foto: dichohecho (CC BY 2.0, via Flickr)",
+  "bildekilde": "https://www.flickr.com/photos/8978957@N07/4195580614"
 }
