@@ -202,7 +202,7 @@ const card=r=>{const c=cat(r.cat);return `<a class="card" href="${rlink(r.id)}">
 
 function renderNav(h){
   requestAnimationFrame(navHint);
-  nav.innerHTML=D.categories.map(c=>`<a href="#${c.id}" ${h===c.id||h.startsWith(c.id+'--')?'aria-current="page"':''}>${esc(c.name)}</a>`).join('');
+  const TOP=['suppe'];nav.innerHTML=D.categories.map(c=>{const subs=c.subs.filter(x=>TOP.includes(x.id));const onSub=subs.some(x=>h===c.id+'--'+x.id);return `<a href="#${c.id}" ${!onSub&&(h===c.id||h.startsWith(c.id+'--'))?'aria-current="page"':''}>${esc(c.name)}</a>`+subs.map(x=>`<a href="#${c.id}--${x.id}" ${h===c.id+'--'+x.id?'aria-current="page"':''}>${esc(x.name)}</a>`).join('')}).join('');
 }
 
 function navHint(){nav.classList.toggle('more',nav.scrollWidth-nav.clientWidth-nav.scrollLeft>8)}
