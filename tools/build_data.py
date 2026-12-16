@@ -27,6 +27,17 @@ def to_html(t):
         flush(); out.append(f"<p>{e}</p>")
     flush(); return "".join(out)
 
+def imgw(rel):
+    p = os.path.join(ROOT, "site", rel)
+    if not rel or not os.path.isfile(p): return 0
+    try:
+        from PIL import Image
+        return Image.open(p).size[0]
+    except ImportError:
+        import subprocess
+        o = subprocess.run(["sips", "-g", "pixelWidth", p], capture_output=True, text=True).stdout.split()
+        return int(o[-1]) if o and o[-1].isdigit() else 0
+
 recipes = []
 for f in glob.glob(os.path.join(ROOT, "oppskrifter", "*.json")):
     r = json.load(open(f))
@@ -36,7 +47,7 @@ for f in glob.glob(os.path.join(ROOT, "oppskrifter", "*.json")):
     recipes.append({"id": os.path.splitext(os.path.basename(f))[0], "title": r.get("tittel", ""), "cat": cat, "sub": sub or None,
                     "imgs": [img(b) for b in bilder if b], "html": [to_html(r.get("innhold") or "")],
                     "added": r.get("dato") or "", "nr": r.get("nr", 9999),
-                    "credit": r.get("bildekreditt") or "", "creditUrl": r.get("bildekilde") or ""})
+                    "w": imgw(img(bilder[0])) if bilder and bilder[0] else 0, "credit": r.get("bildekreditt") or "", "creditUrl": r.get("bildekilde") or ""})
 recipes.sort(key=lambda r: (r["nr"] if isinstance(r["nr"], int) else 9999, r["title"]))
 json.dump({"categories": out_c, "recipes": recipes}, open(os.path.join(ROOT, "site", "data.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 print(len(recipes), "oppskrifter ->", "site/data.json")
@@ -56,12 +67,20 @@ def make_thumbs():
     for f in os.listdir(src):
         p = os.path.join(src, f)
         if not os.path.isfile(p) or not re.search(r"\.(jpe?g|png|webp)$", f, re.I): continue
+        if Image and os.environ.get("CI"):  # kun på GitHub: store mobilbilder krympes i det som publiseres
+            try:
+                im0 = Image.open(p)
+                if max(im0.size) > 1800:
+                    from PIL import ImageOps
+                    im0 = ImageOps.exif_transpose(im0); im0.thumbnail((1800, 1800)); im0.convert("RGB").save(p, "JPEG", quality=85, optimize=True)
+            except Exception as e: print("bilde", f, e)
         o = os.path.join(dst, f)
         if os.path.exists(o) and os.path.getmtime(o) >= os.path.getmtime(p): continue
         if Image:
-            im = Image.open(p); im.thumbnail((560, 560)); im.convert("RGB").save(o, "JPEG", quality=78, optimize=True)
+            from PIL import ImageOps
+            im = ImageOps.exif_transpose(Image.open(p)); im.thumbnail((800, 800)); im.convert("RGB").save(o, "JPEG", quality=80, optimize=True)
         elif shutil.which("sips"):
-            subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "78", "-Z", "560", p, "--out", o], capture_output=True)
+            subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "80", "-Z", "800", p, "--out", o], capture_output=True)
         else:
             shutil.copy(p, o)
 

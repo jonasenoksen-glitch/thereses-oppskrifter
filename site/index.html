@@ -192,9 +192,10 @@ function clean(html){
 const all=()=>D.recipes;
 const cat=id=>D.categories.find(c=>c.id===id);
 const subName=(c,s)=>c?.subs.find(x=>x.id===s)?.name;
-const firstImg=list=>list.find(r=>r.imgs[0])?.imgs[0];
+const firstImg=list=>(list.find(r=>r.imgs[0]&&(r.w||0)>=1000)||list.find(r=>r.imgs[0]))?.imgs[0];
 const sm=src=>String(src).replace(/^img\//,'img/sm/');
 const thumb=(src,alt='',lazy=true)=>`<img ${lazy?'loading="lazy" ':''}src="${esc(sm(src))}" data-full="${esc(src)}" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0)this.src=this.dataset.full" alt="${esc(alt)}">`;
+const full=(src,alt='',lazy=true)=>`<img ${lazy?'loading="lazy" ':''}src="${esc(src)}" alt="${esc(alt)}">`;
 const rlink=id=>'oppskrift/'+encodeURIComponent(id)+'/';
 const PRE=document.querySelector('meta[name=route]')?.content||'';
 const card=r=>{const c=cat(r.cat);return `<a class="card" href="${rlink(r.id)}"><div class="ph">${r.imgs[0]?thumb(r.imgs[0]):ICON}</div><div class="tx"><b>${esc(r.title)}</b><small>${esc(subName(c,r.sub)||c?.name||'')}</small></div></a>`};
@@ -208,7 +209,7 @@ function navHint(){nav.classList.toggle('more',nav.scrollWidth-nav.clientWidth-n
 nav.addEventListener('scroll',navHint,{passive:true});addEventListener('resize',navHint);
 const plain=r=>{const d=new DOMParser().parseFromString('<div>'+r.html.join(' ')+'</div>','text/html');return d.body.textContent.replace(/\s+/g,' ').trim()};
 function home(q=''){
-  const R=all(), withImg=R.filter(r=>r.imgs[0]);
+  const R=all(), withImg0=R.filter(r=>r.imgs[0]), hq=withImg0.filter(r=>(r.w||0)>=1000), withImg=hq.length>=12?hq.concat(withImg0.filter(r=>!hq.includes(r))):withImg0;
   const pick=n=>{const out=[];for(const c of D.categories){const r=withImg.find(x=>x.cat===c.id&&!out.includes(x));if(r)out.push(r);if(out.length===n)break}return out};
   const top=pick(4);
   const latest=R.filter(r=>r.added).sort((a,b)=>String(b.added).localeCompare(String(a.added))).concat(withImg.filter((_,i)=>i%9===4)).filter((r,i,a)=>a.indexOf(r)===i).slice(0,4);
@@ -216,7 +217,7 @@ function home(q=''){
   const kaker=cat('kaker');
   app.innerHTML=`
   <div class="tag"><span class="caps">Enkle oppskrifter laget for</span><span class="script">ekte, vanlig hverdagsliv.</span></div>
-  <div class="strip4">${top.map(r=>`<a href="#${esc(r.cat)}">${thumb(r.imgs[0],r.title,false)}<span class="label caps">${esc((cat(r.cat)?.name||''))}</span></a>`).join('')}</div>
+  <div class="strip4">${top.map(r=>`<a href="#${esc(r.cat)}">${full(r.imgs[0],r.title,false)}<span class="label caps">${esc((cat(r.cat)?.name||''))}</span></a>`).join('')}</div>
   <div class="rounds">${D.categories.flatMap(c=>[c,...c.subs.map(s=>({...s,parent:c}))]).map(c=>{const id=c.parent?c.parent.id+'--'+c.id:c.id;const rs=R.filter(r=>c.parent?r.sub===c.id:r.cat===c.id);const im=firstImg(rs)||c.imgs[0];return `<a href="#${id}">${im?thumb(im):'<span class="ph"></span>'}<b class="caps">${esc(c.name)}</b></a>`}).join('')}</div>
   <div class="findbar"><div class="wrap">
     <form class="search" id="sf" role="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Søk i oppskriftene" aria-label="Søk" value="${esc(q)}"></form>
@@ -226,13 +227,13 @@ function home(q=''){
   <section id="res" hidden><div class="wrap"><div class="shead"><h2 id="resh"></h2></div><div class="grid" id="resg"></div></div></section>
   <section><div class="wrap latest">
     <div><div class="shead"><h2>Det siste og beste</h2></div>
-    ${latest.map(r=>`<a class="post" href="${rlink(r.id)}">${thumb(r.imgs[0])}<div><small class="caps">${esc((cat(r.cat)?.name||''))}</small><h3>${esc(r.title)}</h3><p>${esc(plain(r).slice(0,180))}</p><span class="caps more">Les oppskriften</span></div></a>`).join('')}
+    ${latest.map(r=>`<a class="post" href="${rlink(r.id)}">${full(r.imgs[0])}<div><small class="caps">${esc((cat(r.cat)?.name||''))}</small><h3>${esc(r.title)}</h3><p>${esc(plain(r).slice(0,180))}</p><span class="caps more">Les oppskriften</span></div></a>`).join('')}
     </div>
-    <div class="side">${side.slice(0,2).map(r=>`<a href="${rlink(r.id)}">${thumb(r.imgs[0],r.title)}</a>`).join('')}
+    <div class="side">${side.slice(0,2).map(r=>`<a href="${rlink(r.id)}">${full(r.imgs[0],r.title)}</a>`).join('')}
       <a class="box" href="#kaker"><span class="script">${kaker?R.filter(r=>r.cat==='kaker').length:''} deilige</span><b>Kaker</b></a>
-      ${side.slice(2).map(r=>`<a href="${rlink(r.id)}">${thumb(r.imgs[0],r.title)}</a>`).join('')}</div>
+      ${side.slice(2).map(r=>`<a href="${rlink(r.id)}">${full(r.imgs[0],r.title)}</a>`).join('')}</div>
   </div></section>
-  ${D.categories.filter(c=>['middag','gjaerbakst'].includes(c.id)).map(c=>{const rs=R.filter(r=>r.cat===c.id&&r.imgs[0]).slice(0,4);return `<section style="padding-top:0"><div class="wrap"><div class="shead"><h2>${esc(c.name)}</h2><a class="caps" style="color:var(--gold);text-decoration:none" href="#${c.id}">Se alle →</a></div><div class="grid">${rs.map(card).join('')}</div></div></section>`}).join('')}`;
+  ${D.categories.filter(c=>['middag','gjaerbakst'].includes(c.id)).map(c=>{const rs=R.filter(r=>r.cat===c.id&&r.imgs[0]).sort((a,b)=>((b.w||0)>=1000)-((a.w||0)>=1000)).slice(0,4);return `<section style="padding-top:0"><div class="wrap"><div class="shead"><h2>${esc(c.name)}</h2><a class="caps" style="color:var(--gold);text-decoration:none" href="#${c.id}">Se alle →</a></div><div class="grid">${rs.map(card).join('')}</div></div></section>`}).join('')}`;
   const draw=()=>{
     const qq=document.getElementById('q').value.trim().toLowerCase(), box=document.getElementById('res');
     if(!qq){box.hidden=true;return}
