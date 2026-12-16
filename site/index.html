@@ -259,11 +259,10 @@ function category(id){
   const c=cat(id); if(!c) return home();
   const R=all().filter(r=>r.cat===id||(r.also||[]).includes(id));
   const loose=R.filter(r=>!r.sub);
-  app.innerHTML=`<div class="chead"><div class="wrap"><div class="crumb"><a href="#">Forside</a> › ${esc(c.name)}</div><h1>${esc(c.name)}</h1>${c.intro.length?`<div class="intro body">${c.intro.map(clean).join('')}</div>`:''}<p style="margin:0;color:var(--mute)">${pl(R.length)}</p></div></div>
+  app.innerHTML=`<div class="chead"><div class="wrap"><div class="crumb"><a href="#">Forside</a> › ${esc(c.name)}</div><h1>${esc(c.name)}</h1>${c.intro.length?`<div class="intro body">${c.intro.map(clean).join('')}</div>`:''}</div></div>
   <section style="padding-top:28px"><div class="wrap">
-    ${c.subs.map(s=>{const rs=R.filter(r=>r.sub===s.id);return `<h2 class="subhead" id="${c.id}--${s.id}">${esc(s.name)}</h2>${s.intro.length?`<div class="intro body">${s.intro.map(clean).join('')}</div>`:''}<div class="grid">${rs.map(card).join('')}</div>`}).join('')}
-    ${c.subs.length&&loose.length?`<h2 class="subhead">Flere oppskrifter</h2>`:''}
     <div class="grid">${loose.sort((a,b)=>a.title.localeCompare(b.title,'no')).map(card).join('')}</div>
+    ${c.subs.map(s=>{const rs=R.filter(r=>r.sub===s.id);return `<h2 class="subhead" id="${c.id}--${s.id}">${esc(s.name)}</h2>${s.intro.length?`<div class="intro body">${s.intro.map(clean).join('')}</div>`:''}<div class="grid">${rs.map(card).join('')}</div>`}).join('')}
     ${R.length?'':'<div class="empty">Ingen oppskrifter her ennå.</div>'}
   </div></section>`;
 }
