@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thereses oppskrifter</title>
+<meta name="description" content="Utprøvde hverdagsoppskrifter fra Thereses kjøkken: frokost, middag, vegetar, gjærbakst, kaker og dessert.">
+<!--OG--><meta property="og:title" content="Thereses oppskrifter"><meta property="og:description" content="Utprøvde hverdagsoppskrifter fra Thereses kjøkken."><meta property="og:type" content="website"><meta property="og:image" content="img/bananpannekaker.jpg"><meta name="twitter:card" content="summary_large_image"><!--/OG-->
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="claude:search" content="En norsk oppskriftsblogg med frokost, middag, vegetar, dessert, gjærbakst, kaker og konfekt. Man blar i kategorier, søker etter retter og åpner oppskrifter med bilde, ingredienser og fremgangsmåte. Lys, luftig matblogg-stil med plommefarget topplinje, store matbilder, runde kategoribilder og håndskrevne aksenter, ">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -148,6 +151,11 @@ footer .script{color:#fff;font-size:30px}
  .post h3{font-size:21px}
  .post p{display:none}
 }
+.subhead,[id]{scroll-margin-top:140px}
+@media(max-width:1180px){nav.cats.more{-webkit-mask-image:linear-gradient(to right,#000 80%,transparent);mask-image:linear-gradient(to right,#000 80%,transparent)}}
+.navhint{display:none}
+@media(max-width:1180px){.navhint{display:block;position:absolute;right:20px;bottom:6px;pointer-events:none;color:var(--gold);font-weight:700}.bar{position:relative}nav.cats:not(.more)~.navhint{display:none}}
+@media print{.strip,header,footer,.tools,.related,.credit,.pic .more{display:none!important}body{background:#fff;color:#000;font-size:12pt}.rec{display:block;padding:0}.rec .pic{position:static;max-width:45%;float:right;margin:0 0 12px 16px}.card-box{border:0;padding:0}.card-box>.script{display:none}.body li::before{border-color:#000}.body li{break-inside:avoid}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -156,6 +164,7 @@ footer .script{color:#fff;font-size:30px}
 <header><div class="wrap bar">
   <a class="logo" href="#"><b>thereses</b><i>oppskrifter</i></a>
   <nav class="cats" id="nav" aria-label="Kategorier"></nav>
+  <span class="navhint" aria-hidden="true">›</span>
   <button class="sbtn" id="sbtn" aria-label="Søk"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
 </div></header>
 <main id="app"><div class="wrap" style="padding:60px 20px">Laster oppskrifter …</div></main>
@@ -168,6 +177,7 @@ footer .script{color:#fff;font-size:30px}
 {
 const app=document.getElementById('app'), nav=document.getElementById('nav');
 document.getElementById('yr').textContent=new Date().getFullYear();
+const pl=n=>n+(n===1?' oppskrift':' oppskrifter');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M9 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg>';
 let D={categories:[],recipes:[]};
@@ -182,13 +192,20 @@ function clean(html){
 const all=()=>D.recipes;
 const cat=id=>D.categories.find(c=>c.id===id);
 const subName=(c,s)=>c?.subs.find(x=>x.id===s)?.name;
-const card=r=>{const c=cat(r.cat);return `<a class="card" href="#r-${esc(r.id)}"><div class="ph">${r.imgs[0]?`<img loading="lazy" src="${esc(r.imgs[0])}" alt="">`:ICON}</div><div class="tx"><b>${esc(r.title)}</b><small>${esc(subName(c,r.sub)||c?.name||'')}</small></div></a>`};
 const firstImg=list=>list.find(r=>r.imgs[0])?.imgs[0];
+const sm=src=>String(src).replace(/^img\//,'img/sm/');
+const thumb=(src,alt='',lazy=true)=>`<img ${lazy?'loading="lazy" ':''}src="${esc(sm(src))}" data-full="${esc(src)}" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0)this.src=this.dataset.full" alt="${esc(alt)}">`;
+const rlink=id=>'oppskrift/'+encodeURIComponent(id)+'/';
+const PRE=document.querySelector('meta[name=route]')?.content||'';
+const card=r=>{const c=cat(r.cat);return `<a class="card" href="${rlink(r.id)}"><div class="ph">${r.imgs[0]?thumb(r.imgs[0]):ICON}</div><div class="tx"><b>${esc(r.title)}</b><small>${esc(subName(c,r.sub)||c?.name||'')}</small></div></a>`};
 
 function renderNav(h){
+  requestAnimationFrame(navHint);
   nav.innerHTML=D.categories.map(c=>`<a href="#${c.id}" ${h===c.id||h.startsWith(c.id+'--')?'aria-current="page"':''}>${esc(c.name)}</a>`).join('');
 }
 
+function navHint(){nav.classList.toggle('more',nav.scrollWidth-nav.clientWidth-nav.scrollLeft>8)}
+nav.addEventListener('scroll',navHint,{passive:true});addEventListener('resize',navHint);
 const plain=r=>{const d=new DOMParser().parseFromString('<div>'+r.html.join(' ')+'</div>','text/html');return d.body.textContent.replace(/\s+/g,' ').trim()};
 function home(q=''){
   const R=all(), withImg=R.filter(r=>r.imgs[0]);
@@ -199,8 +216,8 @@ function home(q=''){
   const kaker=cat('kaker');
   app.innerHTML=`
   <div class="tag"><span class="caps">Enkle oppskrifter laget for</span><span class="script">ekte, vanlig hverdagsliv.</span></div>
-  <div class="strip4">${top.map(r=>`<a href="#${esc(r.cat)}"><img src="${esc(r.imgs[0])}" alt="${esc(r.title)}"><span class="label caps">${esc((cat(r.cat)?.name||''))}</span></a>`).join('')}</div>
-  <div class="rounds">${D.categories.flatMap(c=>[c,...c.subs.map(s=>({...s,parent:c}))]).map(c=>{const id=c.parent?c.parent.id+'--'+c.id:c.id;const rs=R.filter(r=>c.parent?r.sub===c.id:r.cat===c.id);const im=firstImg(rs)||c.imgs[0];return `<a href="#${id}">${im?`<img loading="lazy" src="${esc(im)}" alt="">`:'<span class="ph"></span>'}<b class="caps">${esc(c.name)}</b></a>`}).join('')}</div>
+  <div class="strip4">${top.map(r=>`<a href="#${esc(r.cat)}">${thumb(r.imgs[0],r.title,false)}<span class="label caps">${esc((cat(r.cat)?.name||''))}</span></a>`).join('')}</div>
+  <div class="rounds">${D.categories.flatMap(c=>[c,...c.subs.map(s=>({...s,parent:c}))]).map(c=>{const id=c.parent?c.parent.id+'--'+c.id:c.id;const rs=R.filter(r=>c.parent?r.sub===c.id:r.cat===c.id);const im=firstImg(rs)||c.imgs[0];return `<a href="#${id}">${im?thumb(im):'<span class="ph"></span>'}<b class="caps">${esc(c.name)}</b></a>`}).join('')}</div>
   <div class="findbar"><div class="wrap">
     <form class="search" id="sf" role="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Søk i oppskriftene" aria-label="Søk" value="${esc(q)}"></form>
     <span class="script">eller</span>
@@ -209,11 +226,11 @@ function home(q=''){
   <section id="res" hidden><div class="wrap"><div class="shead"><h2 id="resh"></h2></div><div class="grid" id="resg"></div></div></section>
   <section><div class="wrap latest">
     <div><div class="shead"><h2>Det siste og beste</h2></div>
-    ${latest.map(r=>`<a class="post" href="#r-${esc(r.id)}"><img loading="lazy" src="${esc(r.imgs[0])}" alt=""><div><small class="caps">${esc((cat(r.cat)?.name||''))}</small><h3>${esc(r.title)}</h3><p>${esc(plain(r).slice(0,180))}</p><span class="caps more">Les oppskriften</span></div></a>`).join('')}
+    ${latest.map(r=>`<a class="post" href="${rlink(r.id)}">${thumb(r.imgs[0])}<div><small class="caps">${esc((cat(r.cat)?.name||''))}</small><h3>${esc(r.title)}</h3><p>${esc(plain(r).slice(0,180))}</p><span class="caps more">Les oppskriften</span></div></a>`).join('')}
     </div>
-    <div class="side">${side.slice(0,2).map(r=>`<a href="#r-${esc(r.id)}"><img loading="lazy" src="${esc(r.imgs[0])}" alt="${esc(r.title)}"></a>`).join('')}
+    <div class="side">${side.slice(0,2).map(r=>`<a href="${rlink(r.id)}">${thumb(r.imgs[0],r.title)}</a>`).join('')}
       <a class="box" href="#kaker"><span class="script">${kaker?R.filter(r=>r.cat==='kaker').length:''} deilige</span><b>Kaker</b></a>
-      ${side.slice(2).map(r=>`<a href="#r-${esc(r.id)}"><img loading="lazy" src="${esc(r.imgs[0])}" alt="${esc(r.title)}"></a>`).join('')}</div>
+      ${side.slice(2).map(r=>`<a href="${rlink(r.id)}">${thumb(r.imgs[0],r.title)}</a>`).join('')}</div>
   </div></section>
   ${D.categories.filter(c=>['middag','gjaerbakst'].includes(c.id)).map(c=>{const rs=R.filter(r=>r.cat===c.id&&r.imgs[0]).slice(0,4);return `<section style="padding-top:0"><div class="wrap"><div class="shead"><h2>${esc(c.name)}</h2><a class="caps" style="color:var(--gold);text-decoration:none" href="#${c.id}">Se alle →</a></div><div class="grid">${rs.map(card).join('')}</div></div></section>`}).join('')}`;
   const draw=()=>{
@@ -230,7 +247,7 @@ function home(q=''){
 
 function everything(){
   const R=all();
-  app.innerHTML=`<div class="chead"><div class="wrap"><div class="crumb"><a href="#">Forside</a> › Alle oppskrifter</div><h1>Alle oppskrifter</h1><p class="intro">${R.length} oppskrifter</p></div></div>
+  app.innerHTML=`<div class="chead"><div class="wrap"><div class="crumb"><a href="#">Forside</a> › Alle oppskrifter</div><h1>Alle oppskrifter</h1><p class="intro">${pl(R.length)}</p></div></div>
   <section style="padding-top:28px"><div class="wrap"><div class="chips" id="chips" style="margin-bottom:26px"><button class="chip" aria-pressed="true" data-c="">Alle</button>${D.categories.map(c=>`<button class="chip" aria-pressed="false" data-c="${c.id}">${esc(c.name)}</button>`).join('')}</div><div class="grid" id="all"></div></div></section>`;
   let fc='';
   const draw=()=>{document.getElementById('all').innerHTML=all().filter(r=>!fc||r.cat===fc).sort((a,b)=>a.title.localeCompare(b.title,'no')).map(card).join('')};
@@ -242,7 +259,7 @@ function category(id){
   const c=cat(id); if(!c) return home();
   const R=all().filter(r=>r.cat===id);
   const loose=R.filter(r=>!r.sub);
-  app.innerHTML=`<div class="chead"><div class="wrap"><div class="crumb"><a href="#">Forside</a> › ${esc(c.name)}</div><h1>${esc(c.name)}</h1>${c.intro.length?`<div class="intro body">${c.intro.map(clean).join('')}</div>`:''}<p style="margin:0;color:var(--mute)">${R.length} oppskrifter</p></div></div>
+  app.innerHTML=`<div class="chead"><div class="wrap"><div class="crumb"><a href="#">Forside</a> › ${esc(c.name)}</div><h1>${esc(c.name)}</h1>${c.intro.length?`<div class="intro body">${c.intro.map(clean).join('')}</div>`:''}<p style="margin:0;color:var(--mute)">${pl(R.length)}</p></div></div>
   <section style="padding-top:28px"><div class="wrap">
     ${c.subs.map(s=>{const rs=R.filter(r=>r.sub===s.id);return `<h2 class="subhead" id="${c.id}--${s.id}">${esc(s.name)}</h2>${s.intro.length?`<div class="intro body">${s.intro.map(clean).join('')}</div>`:''}<div class="grid">${rs.map(card).join('')}</div>`}).join('')}
     ${c.subs.length&&loose.length?`<h2 class="subhead">Flere oppskrifter</h2>`:''}
@@ -273,18 +290,33 @@ function recipe(id){
   document.getElementById('copy').onclick=async e=>{try{await navigator.clipboard.writeText(r.title+'\n\n'+body.innerText);e.target.textContent='Kopiert!'}catch{e.target.textContent='Kunne ikke kopiere'}};
 }
 
+const T='Thereses oppskrifter';
+function setTitle(t){document.title=t?t+' – '+T:T}
+let fwd=false;
+document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a)fwd=true},true);
+try{history.scrollRestoration='manual'}catch{}
+const posKey='pos:'+location.pathname;
+let pos={};try{pos=JSON.parse(sessionStorage.getItem(posKey)||'{}')}catch{}
+let st;addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{pos[location.hash||'#']=scrollY;try{sessionStorage.setItem(posKey,JSON.stringify(pos))}catch{}},120)},{passive:true});
+let first=true;
 function route(){
-  const h=decodeURIComponent(location.hash.slice(1));
+  const h=decodeURIComponent(location.hash.slice(1))||PRE;
   renderNav(h);
   if(h.startsWith('r-')) recipe(h.slice(2));
   else if(h==='alle') everything();
   else if(h.includes('--')){category(h.split('--')[0]);document.getElementById(h)?.scrollIntoView()}
   else if(cat(h)) category(h);
   else home();
-  if(!h.includes('--'))scrollTo(0,0);
+  const c=cat(h.split('--')[0]);
+  setTitle(h.startsWith('r-')?(all().find(x=>x.id===h.slice(2))?.title||''):h==='alle'?'Alle oppskrifter':c?c.name:'');
+  const back=first?(performance.getEntriesByType?.('navigation')[0]?.type==='back_forward'):!fwd;
+  const y=pos[location.hash||'#'];
+  if(back&&y!=null)requestAnimationFrame(()=>scrollTo(0,y));
+  else if(!h.includes('--'))scrollTo(0,0);
+  fwd=false;first=false;
 }
 addEventListener('hashchange',route);
-document.getElementById('sbtn').onclick=()=>{if(location.hash&&location.hash!=='#'){location.hash='';setTimeout(()=>document.getElementById('q')?.focus(),50)}else{document.getElementById('q')?.focus()}};
+document.getElementById('sbtn').onclick=()=>{if(PRE){location.href=document.baseURI.split('#')[0]+'#';return}if(location.hash&&location.hash!=='#'){location.hash='';setTimeout(()=>document.getElementById('q')?.focus(),50)}else{document.getElementById('q')?.focus()}};
 
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;document.getElementById('cnt').textContent=Math.floor(d.recipes.length/10)*10;route()}).catch(()=>{app.innerHTML='<div class="wrap" style="padding:60px 20px">Kunne ikke laste oppskriftene.</div>'});
 

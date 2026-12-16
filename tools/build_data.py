@@ -19,3 +19,67 @@ for f in glob.glob(os.path.join(ROOT, "oppskrifter", "*.json")):
 recipes.sort(key=lambda r: (r["nr"] if isinstance(r["nr"], int) else 9999, r["title"]))
 json.dump({"categories": out_c, "recipes": recipes}, open(os.path.join(ROOT, "site", "data.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 print(len(recipes), "oppskrifter ->", "site/data.json")
+
+# ---------- små bilder, egne oppskriftssider, sitemap ----------
+import re, html as H, shutil, subprocess
+SITE_URL = os.environ.get("SITE_URL") or open(os.path.join(ROOT, "nettadresse.txt")).read().strip().rstrip("/") + "/"
+S = os.path.join(ROOT, "site")
+
+def make_thumbs():
+    src, dst = os.path.join(S, "img"), os.path.join(S, "img", "sm")
+    os.makedirs(dst, exist_ok=True)
+    try:
+        from PIL import Image
+    except ImportError:
+        Image = None
+    for f in os.listdir(src):
+        p = os.path.join(src, f)
+        if not os.path.isfile(p) or not re.search(r"\.(jpe?g|png|webp)$", f, re.I): continue
+        o = os.path.join(dst, f)
+        if os.path.exists(o) and os.path.getmtime(o) >= os.path.getmtime(p): continue
+        if Image:
+            im = Image.open(p); im.thumbnail((560, 560)); im.convert("RGB").save(o, "JPEG", quality=78, optimize=True)
+        elif shutil.which("sips"):
+            subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "78", "-Z", "560", p, "--out", o], capture_output=True)
+        else:
+            shutil.copy(p, o)
+
+def plain(h): return re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", h))).strip()
+
+def pages():
+    tpl = open(os.path.join(S, "index.html")).read()
+    shutil.rmtree(os.path.join(S, "oppskrift"), ignore_errors=True)
+    urls = [SITE_URL]
+    for r in recipes:
+        if not r["title"]: continue
+        body = "".join(r["html"]); txt = plain(body)
+        desc = (txt[:155] + "…") if len(txt) > 156 else txt or r["title"]
+        url = SITE_URL + "oppskrift/" + r["id"] + "/"; urls.append(url)
+        img = SITE_URL + r["imgs"][0] if r["imgs"] else SITE_URL + "img/bananpannekaker.jpg"
+        e = lambda s: H.escape(s, quote=True)
+        ld = {"@context": "https://schema.org", "@type": "Recipe", "name": r["title"], "image": [img],
+              "author": {"@type": "Person", "name": "Therese"}, "description": desc,
+              "recipeIngredient": [plain(x) for x in re.findall(r"<li>(.*?)</li>", body)],
+              "recipeInstructions": [{"@type": "HowToStep", "text": plain(x)} for x in re.findall(r"<p>(.*?)</p>", body) if len(plain(x)) > 25]}
+        head = (f'<base href="../../"><meta name="route" content="r-{e(r["id"])}"><link rel="canonical" href="{e(url)}">'
+                f'<meta property="og:title" content="{e(r["title"])}"><meta property="og:description" content="{e(desc)}">'
+                f'<meta property="og:type" content="article"><meta property="og:url" content="{e(url)}"><meta property="og:image" content="{e(img)}">'
+                f'<meta name="twitter:card" content="summary_large_image">'
+                f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c")}</script>')
+        p = tpl.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + head, 1)
+        p = re.sub(r"<!--OG-->.*?<!--/OG-->", "", p, flags=re.S)
+        p = p.replace("<title>Thereses oppskrifter</title>", f"<title>{e(r['title'])} – Thereses oppskrifter</title>", 1)
+        p = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{e(desc)}">', p, 1)
+        pre = (f'<div class="wrap" style="padding:40px 20px"><h1>{e(r["title"])}</h1>'
+               + (f'<img src="{e(r["imgs"][0])}" alt="{e(r["title"])}" style="max-width:600px;width:100%">' if r["imgs"] else "")
+               + f'<div class="body">{body}</div></div>')
+        p = p.replace('<main id="app"><div class="wrap" style="padding:60px 20px">Laster oppskrifter …</div></main>', f'<main id="app">{pre}</main>', 1)
+        d = os.path.join(S, "oppskrift", r["id"]); os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, "index.html"), "w").write(p)
+    open(os.path.join(S, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{H.escape(u)}</loc></url>" for u in urls) + "</urlset>\n")
+    open(os.path.join(S, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n")
+    # forsiden: absolutt og:image
+    idx = open(os.path.join(S, "index.html")).read()
+    print(len(urls) - 1, "oppskriftssider")
+
+make_thumbs(); pages()
