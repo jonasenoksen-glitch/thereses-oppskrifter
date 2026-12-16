@@ -213,7 +213,7 @@ function home(q=''){
   const pick=n=>{const out=[];for(const c of D.categories){const r=withImg.find(x=>x.cat===c.id&&!out.includes(x));if(r)out.push(r);if(out.length===n)break}return out};
   const top=pick(4);
   const latest=R.filter(r=>r.added).sort((a,b)=>String(b.added).localeCompare(String(a.added))).concat(withImg.filter((_,i)=>i%9===4)).filter((r,i,a)=>a.indexOf(r)===i).slice(0,4);
-  const side=withImg.filter(r=>!latest.includes(r)&&!top.includes(r)).filter((_,i)=>i%5===1).slice(0,4);
+  const side=withImg.filter(r=>r.cat==='kaker'&&!latest.includes(r)&&!top.includes(r)).slice(0,4);
   const kaker=cat('kaker');
   app.innerHTML=`
   <div class="tag"><span class="caps">Enkle oppskrifter laget for</span><span class="script">ekte, vanlig hverdagsliv.</span></div>
@@ -229,9 +229,8 @@ function home(q=''){
     <div><div class="shead"><h2>Det siste og beste</h2></div>
     ${latest.map(r=>`<a class="post" href="${rlink(r.id)}">${full(r.imgs[0],'',true,'(max-width:640px) 100vw, 40vw')}<div><small class="caps">${esc((cat(r.cat)?.name||''))}</small><h3>${esc(r.title)}</h3><p>${esc(plain(r).slice(0,180))}</p><span class="caps more">Les oppskriften</span></div></a>`).join('')}
     </div>
-    <div class="side">${side.slice(0,2).map(r=>`<a href="${rlink(r.id)}">${full(r.imgs[0],r.title)}</a>`).join('')}
-      <a class="box" href="#kaker"><span class="script">${kaker?R.filter(r=>r.cat==='kaker').length:''} deilige</span><b>Kaker</b></a>
-      ${side.slice(2).map(r=>`<a href="${rlink(r.id)}">${full(r.imgs[0],r.title)}</a>`).join('')}</div>
+    <div class="side"><a class="box" href="#kaker"><span class="script">${kaker?R.filter(r=>r.cat==='kaker').length:''} deilige</span><b>Kaker</b></a>
+      ${side.map(r=>`<a href="${rlink(r.id)}" title="${esc(r.title)}">${full(r.imgs[0],r.title)}</a>`).join('')}</div>
   </div></section>
   ${D.categories.filter(c=>['middag','gjaerbakst'].includes(c.id)).map(c=>{const rs=R.filter(r=>r.cat===c.id&&r.imgs[0]).sort((a,b)=>((b.w||0)>=1000)-((a.w||0)>=1000)).slice(0,4);return `<section style="padding-top:0"><div class="wrap"><div class="shead"><h2>${esc(c.name)}</h2><a class="caps" style="color:var(--gold);text-decoration:none" href="#${c.id}">Se alle →</a></div><div class="grid">${rs.map(card).join('')}</div></div></section>`}).join('')}`;
   const draw=()=>{
