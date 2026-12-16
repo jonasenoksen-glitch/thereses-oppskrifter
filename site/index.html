@@ -139,6 +139,10 @@ footer .script{color:#fff;font-size:30px}
 }
 @media(max-width:640px){
  .strip4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+ .card .ph{aspect-ratio:1;margin-bottom:8px}
+ .card b{font-size:16px}
+ .card small{font-size:11px}
  .post{grid-template-columns:110px minmax(0,1fr);gap:14px}
  .post img,.post .ph{width:110px}
  .post h3{font-size:21px}
@@ -195,7 +199,7 @@ function home(q=''){
   const kaker=cat('kaker');
   app.innerHTML=`
   <div class="tag"><span class="caps">Enkle oppskrifter laget for</span><span class="script">ekte, vanlig hverdagsliv.</span></div>
-  <div class="strip4">${top.map(r=>`<a href="#r-${esc(r.id)}"><img src="${esc(r.imgs[0])}" alt="${esc(r.title)}"><span class="label caps">${esc((cat(r.cat)?.name||''))}</span></a>`).join('')}</div>
+  <div class="strip4">${top.map(r=>`<a href="#${esc(r.cat)}"><img src="${esc(r.imgs[0])}" alt="${esc(r.title)}"><span class="label caps">${esc((cat(r.cat)?.name||''))}</span></a>`).join('')}</div>
   <div class="rounds">${D.categories.flatMap(c=>[c,...c.subs.map(s=>({...s,parent:c}))]).map(c=>{const id=c.parent?c.parent.id+'--'+c.id:c.id;const rs=R.filter(r=>c.parent?r.sub===c.id:r.cat===c.id);const im=firstImg(rs)||c.imgs[0];return `<a href="#${id}">${im?`<img loading="lazy" src="${esc(im)}" alt="">`:'<span class="ph"></span>'}<b class="caps">${esc(c.name)}</b></a>`}).join('')}</div>
   <div class="findbar"><div class="wrap">
     <form class="search" id="sf" role="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Søk i oppskriftene" aria-label="Søk" value="${esc(q)}"></form>
