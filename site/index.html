@@ -250,14 +250,14 @@ function everything(){
   app.innerHTML=`<div class="chead"><div class="wrap"><div class="crumb"><a href="#">Forside</a> › Alle oppskrifter</div><h1>Alle oppskrifter</h1><p class="intro">${pl(R.length)}</p></div></div>
   <section style="padding-top:28px"><div class="wrap"><div class="chips" id="chips" style="margin-bottom:26px"><button class="chip" aria-pressed="true" data-c="">Alle</button>${D.categories.map(c=>`<button class="chip" aria-pressed="false" data-c="${c.id}">${esc(c.name)}</button>`).join('')}</div><div class="grid" id="all"></div></div></section>`;
   let fc='';
-  const draw=()=>{document.getElementById('all').innerHTML=all().filter(r=>!fc||r.cat===fc).sort((a,b)=>a.title.localeCompare(b.title,'no')).map(card).join('')};
+  const draw=()=>{document.getElementById('all').innerHTML=all().filter(r=>!fc||r.cat===fc||(r.also||[]).includes(fc)).sort((a,b)=>a.title.localeCompare(b.title,'no')).map(card).join('')};
   document.getElementById('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;fc=b.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
   draw();
 }
 
 function category(id){
   const c=cat(id); if(!c) return home();
-  const R=all().filter(r=>r.cat===id);
+  const R=all().filter(r=>r.cat===id||(r.also||[]).includes(id));
   const loose=R.filter(r=>!r.sub);
   app.innerHTML=`<div class="chead"><div class="wrap"><div class="crumb"><a href="#">Forside</a> › ${esc(c.name)}</div><h1>${esc(c.name)}</h1>${c.intro.length?`<div class="intro body">${c.intro.map(clean).join('')}</div>`:''}<p style="margin:0;color:var(--mute)">${pl(R.length)}</p></div></div>
   <section style="padding-top:28px"><div class="wrap">

@@ -30,6 +30,23 @@ content:
             - { value: "gjaerbakst/sot-hvetebakst", label: "Gjærbakst › Søt hvetebakst" }
             - { value: "kaker", label: "Kaker" }
             - { value: "konfekt", label: "Konfekt" }
+      - name: ogsa_i
+        label: Vises også i (valgfritt)
+        type: select
+        required: false
+        options:
+          multiple: true
+          values:
+            - { value: "frokost", label: "Frokost" }
+            - { value: "middag", label: "Middag" }
+            - { value: "middag/suppe", label: "Middag › Suppe" }
+            - { value: "vegetarmiddag", label: "Vegetarmiddag" }
+            - { value: "dessert", label: "Dessert" }
+            - { value: "smaretter-og-tilbehor", label: "Småretter og tilbehør" }
+            - { value: "gjaerbakst", label: "Gjærbakst" }
+            - { value: "gjaerbakst/sot-hvetebakst", label: "Gjærbakst › Søt hvetebakst" }
+            - { value: "kaker", label: "Kaker" }
+            - { value: "konfekt", label: "Konfekt" }
       - { name: bilder, label: Bilder (første vises som hovedbilde), type: image, list: true }
       - { name: innhold, label: "Oppskrift (ingredienser og fremgangsmåte)", type: rich-text }
       - { name: bildekreditt, label: "Fotokreditt (kun hvis bildet er lånt, f.eks. Foto: Navn, CC BY 2.0)", type: string }

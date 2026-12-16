@@ -46,7 +46,7 @@ for f in glob.glob(os.path.join(ROOT, "oppskrifter", "*.json")):
     if isinstance(bilder, str): bilder = [bilder]
     recipes.append({"id": os.path.splitext(os.path.basename(f))[0], "title": r.get("tittel", ""), "cat": cat, "sub": sub or None,
                     "imgs": [img(b) for b in bilder if b], "html": [to_html(r.get("innhold") or "")],
-                    "added": r.get("dato") or "", "nr": r.get("nr", 9999),
+                    "also": [x.split("/")[0] for x in (r.get("ogsa_i") or []) if x], "added": r.get("dato") or "", "nr": r.get("nr", 9999),
                     "w": imgw(img(bilder[0])) if bilder and bilder[0] else 0, "credit": r.get("bildekreditt") or "", "creditUrl": r.get("bildekilde") or ""})
 recipes.sort(key=lambda r: (r["nr"] if isinstance(r["nr"], int) else 9999, r["title"]))
 json.dump({"categories": out_c, "recipes": recipes}, open(os.path.join(ROOT, "site", "data.json"), "w"), ensure_ascii=False, separators=(",", ":"))
