@@ -195,7 +195,7 @@ const subName=(c,s)=>c?.subs.find(x=>x.id===s)?.name;
 const firstImg=list=>(list.find(r=>r.imgs[0]&&(r.w||0)>=1000)||list.find(r=>r.imgs[0]))?.imgs[0];
 const sm=src=>String(src).replace(/^img\//,'img/sm/');
 const thumb=(src,alt='',lazy=true)=>`<img ${lazy?'loading="lazy" ':''}src="${esc(sm(src))}" data-full="${esc(src)}" onerror="if(this.dataset.full&&this.src.indexOf(this.dataset.full)<0)this.src=this.dataset.full" alt="${esc(alt)}">`;
-const full=(src,alt='',lazy=true)=>`<img ${lazy?'loading="lazy" ':''}src="${esc(src)}" alt="${esc(alt)}">`;
+const full=(src,alt='',lazy=true,sz='(max-width:640px) 50vw, 25vw')=>`<img ${lazy?'loading="lazy" ':'fetchpriority="high" '}src="${esc(sm(src))}" srcset="${esc(sm(src))} 800w, ${esc(src)} 1400w" sizes="${sz}" onerror="this.removeAttribute('srcset');this.src='${esc(src)}'" alt="${esc(alt)}">`;
 const rlink=id=>'oppskrift/'+encodeURIComponent(id)+'/';
 const PRE=document.querySelector('meta[name=route]')?.content||'';
 const card=r=>{const c=cat(r.cat);return `<a class="card" href="${rlink(r.id)}"><div class="ph">${r.imgs[0]?thumb(r.imgs[0]):ICON}</div><div class="tx"><b>${esc(r.title)}</b><small>${esc(subName(c,r.sub)||c?.name||'')}</small></div></a>`};
@@ -227,7 +227,7 @@ function home(q=''){
   <section id="res" hidden><div class="wrap"><div class="shead"><h2 id="resh"></h2></div><div class="grid" id="resg"></div></div></section>
   <section><div class="wrap latest">
     <div><div class="shead"><h2>Det siste og beste</h2></div>
-    ${latest.map(r=>`<a class="post" href="${rlink(r.id)}">${full(r.imgs[0])}<div><small class="caps">${esc((cat(r.cat)?.name||''))}</small><h3>${esc(r.title)}</h3><p>${esc(plain(r).slice(0,180))}</p><span class="caps more">Les oppskriften</span></div></a>`).join('')}
+    ${latest.map(r=>`<a class="post" href="${rlink(r.id)}">${full(r.imgs[0],'',true,'(max-width:640px) 100vw, 40vw')}<div><small class="caps">${esc((cat(r.cat)?.name||''))}</small><h3>${esc(r.title)}</h3><p>${esc(plain(r).slice(0,180))}</p><span class="caps more">Les oppskriften</span></div></a>`).join('')}
     </div>
     <div class="side">${side.slice(0,2).map(r=>`<a href="${rlink(r.id)}">${full(r.imgs[0],r.title)}</a>`).join('')}
       <a class="box" href="#kaker"><span class="script">${kaker?R.filter(r=>r.cat==='kaker').length:''} deilige</span><b>Kaker</b></a>

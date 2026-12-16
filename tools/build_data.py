@@ -70,9 +70,9 @@ def make_thumbs():
         if Image and os.environ.get("CI"):  # kun på GitHub: store mobilbilder krympes i det som publiseres
             try:
                 im0 = Image.open(p)
-                if max(im0.size) > 1800:
+                if max(im0.size) > 1400 or os.path.getsize(p) > 350_000:
                     from PIL import ImageOps
-                    im0 = ImageOps.exif_transpose(im0); im0.thumbnail((1800, 1800)); im0.convert("RGB").save(p, "JPEG", quality=85, optimize=True)
+                    im0 = ImageOps.exif_transpose(im0); im0.thumbnail((1400, 1400)); im0.convert("RGB").save(p, "JPEG", quality=78, optimize=True, progressive=True)
             except Exception as e: print("bilde", f, e)
         o = os.path.join(dst, f)
         if os.path.exists(o) and os.path.getmtime(o) >= os.path.getmtime(p): continue
