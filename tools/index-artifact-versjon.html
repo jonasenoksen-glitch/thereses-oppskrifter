@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thereses oppskrifter</title>
+<meta name="claude:search" content="En norsk oppskriftsblogg med frokost, middag, vegetar, dessert, gjærbakst, kaker og konfekt. Man blar i kategorier, søker etter retter og åpner oppskrifter med bilde, ingredienser og fremgangsmåte. Lys, luftig matblogg-stil med plommefarget topplinje, store matbilder, runde kategoribilder og håndskrevne aksenter, og en admin-del for å legge inn nye oppskrifter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700;800&family=Jost:wght@400;500;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#161214);--soft:light-dark(#f6f4f2,#211b1e);--ink:light-dark(#2b2326,#f1e9ec);--mute:light-dark(#76696e,#b3a5aa);
+--plum:#5e3a5c;--plumt:light-dark(#5e3a5c,#d7b3d4);--gold:#d9a845;--line:light-dark(#ebe6e3,#352c30);--card:light-dark(#fff,#1d181a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bitter,Georgia,serif;line-height:1.1;margin:0 0 .4em;font-weight:800}
+a{color:inherit}
+img{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.script{font-family:Caveat,cursive;font-weight:500;text-transform:none;letter-spacing:0;color:var(--plumt)}
+.caps{text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:13px}
+
+/* topp */
+.strip{background:var(--plum);color:#fff;text-align:center;padding:7px 12px;font-size:13px}
+.strip b{color:var(--gold)}
+header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.bar{display:flex;align-items:center;gap:20px;min-height:76px}
+.logo{text-decoration:none;white-space:nowrap;display:flex;align-items:baseline;gap:6px;color:var(--plumt)}
+.logo b{font:400 30px/1 Jost,sans-serif;letter-spacing:-.01em}
+.logo i{font:700 32px/1 Caveat,cursive;font-style:normal;color:var(--gold)}
+nav.cats{display:flex;gap:2px;flex:1;justify-content:flex-end;overflow-x:auto;scrollbar-width:none}
+nav.cats a{flex:none;text-decoration:none;padding:10px 10px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;font-size:14px}
+nav.cats a:hover,nav.cats a[aria-current]{color:var(--plumt);box-shadow:inset 0 -2px 0 var(--gold)}
+.sbtn{flex:none;background:none;border:0;color:var(--ink);width:44px;height:44px;border-radius:50%;cursor:pointer}
+.sbtn:hover{background:var(--soft)}
+
+/* forside */
+.tag{text-align:center;padding:26px 16px 22px;font-size:15px}
+.tag .script{font-size:34px;margin-left:6px}
+.strip4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0 12px;background:var(--soft);padding-block:18px}
+.strip4 a{position:relative;text-decoration:none;aspect-ratio:3/4;overflow:hidden;display:block}
+.strip4 img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.strip4 a:hover img{transform:scale(1.04)}
+.label{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--gold);color:#fff;padding:8px 16px;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+.rounds{display:flex;gap:18px;overflow-x:auto;padding:26px 20px 8px;scrollbar-width:thin}.rounds a:first-child{margin-left:auto}.rounds a:last-child{margin-right:auto}
+.rounds a{flex:none;width:112px;text-align:center;text-decoration:none}
+.rounds img,.rounds span.ph{width:96px;height:96px;border-radius:50%;object-fit:cover;margin:0 auto 8px;display:block;transition:transform .3s;background:var(--soft)}
+.rounds a:hover img{transform:scale(1.06)}
+.rounds b{display:block;line-height:1.25}
+.findbar{background:var(--soft);padding:26px 0}
+.findbar .wrap{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.search{display:flex;align-items:center;background:var(--bg);border:1px solid var(--line);width:min(100%,460px);padding-left:14px}
+.search input{flex:1;border:0;background:none;padding:12px;color:var(--ink);outline:none}
+.findbar .script{font-size:26px}
+.btn{border:0;padding:0 22px;min-height:46px;cursor:pointer;background:var(--plum);color:#fff;text-decoration:none;display:inline-flex;align-items:center;text-transform:uppercase;letter-spacing:.08em;font-weight:700;font-size:14px}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.gold{background:var(--gold);color:#fff}
+
+section{padding:48px 0}
+.shead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.shead h2{margin:0;color:var(--plumt);font:700 15px/1 Jost,sans-serif;text-transform:uppercase;letter-spacing:.12em}
+.latest{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:44px}
+.post{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;padding:0 0 24px;margin-bottom:24px;border-bottom:1px solid var(--line);text-decoration:none}
+.post img,.post .ph{width:200px;aspect-ratio:1;object-fit:cover}
+.post small{color:var(--mute)}
+.post h3{font-size:28px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;margin:4px 0 8px}
+.post:hover h3{color:var(--plumt)}
+.post p{margin:0 0 6px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.post .more{color:var(--gold)}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.side a{aspect-ratio:1;overflow:hidden;position:relative}
+.side img{width:100%;height:100%;object-fit:cover}
+.side .box{grid-column:span 2;aspect-ratio:auto;background:var(--plum);color:#fff;padding:26px;text-decoration:none;text-align:center}
+.side .box .script{color:#fff;font-size:38px;display:block;line-height:1}
+.side .box b{font:800 26px/1.1 Bitter,serif;text-transform:uppercase;letter-spacing:.06em}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:30px 22px}
+.card{text-decoration:none;display:flex;flex-direction:column}
+.card .ph{aspect-ratio:4/5;background:var(--soft);display:grid;place-items:center;overflow:hidden;margin-bottom:12px}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.card:hover .ph img{transform:scale(1.04)}
+.ph svg{width:56px;opacity:.35;color:var(--plumt)}
+.card b{display:block;font:700 20px/1.25 Bitter,serif}
+.card:hover b{color:var(--plumt)}
+.card small{color:var(--gold);text-transform:uppercase;letter-spacing:.1em;font-weight:700;font-size:12px;margin-bottom:4px;order:-1}
+.card .tx{display:flex;flex-direction:column}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;min-height:40px;cursor:pointer;text-transform:uppercase;letter-spacing:.06em;font-weight:700;font-size:13px}
+.chip[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
+
+/* kategori */
+.chead{background:var(--soft);padding:40px 0;text-align:center}
+.chead h1{font-size:clamp(38px,5vw,56px);color:var(--plumt)}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:10px;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.crumb a{text-decoration:none;color:var(--gold)}
+.intro{max-width:70ch;margin:0 auto;color:var(--mute)}
+.subhead{font-size:30px;margin:40px 0 18px;color:var(--plumt)}
+
+/* oppskrift */
+.rec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;padding:40px 0 60px;align-items:start}
+.rec .pic{position:sticky;top:96px}
+.rec .pic img{width:100%}
+.rec .pic .more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.rec .pic .more img{aspect-ratio:1;object-fit:cover}
+.rec h1{font-size:clamp(36px,4.6vw,54px)}
+.card-box{border:2px solid var(--plum);padding:22px 26px;margin-top:12px}
+.card-box>.script{display:block;font-size:30px;line-height:1;margin-bottom:4px}
+.body h2,.body h3,.body h4{font:700 15px/1.2 Jost,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--plumt);margin:1.4em 0 .5em}
+.body ul{list-style:none;padding:0;margin:.4em 0 1.1em}
+.body li{padding:8px 0 8px 34px;border-bottom:1px dashed var(--line);position:relative;cursor:pointer}
+.body li::before{content:"";position:absolute;left:2px;top:12px;width:18px;height:18px;border:2px solid var(--gold);border-radius:50%}
+.body li.done{color:var(--mute);text-decoration:line-through}
+.body li.done::before{background:var(--gold)}
+.body p{margin:.5em 0}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 18px}
+.related{background:var(--soft)}
+.empty{padding:40px;text-align:center;color:var(--mute);border:2px dashed var(--line)}
+
+/* admin */
+.admin{max-width:760px;padding:36px 20px 70px}
+.admin label{display:block;font-weight:700;margin:16px 0 6px}
+.admin input,.admin select,.admin textarea{width:100%;padding:12px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.admin textarea{min-height:150px;resize:vertical}
+.admin .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.note{background:var(--soft);padding:12px 16px;font-size:15px}
+.msg{margin-top:14px;font-weight:700}
+.alist{margin-top:34px}
+.alist div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.prev img{max-width:220px;margin-top:10px}
+
+footer{background:var(--plum);color:#f0e4ee;padding:44px 0;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a{color:var(--gold)}
+footer .script{color:#fff;font-size:30px}
+.small{font-size:13px;opacity:.8}
+
+@media(max-width:1180px){
+ .bar{flex-wrap:wrap;gap:0;padding-top:10px}
+ nav.cats{order:3;flex-basis:100%;justify-content:flex-start;margin:0 -10px}
+ .logo{flex:1}
+ .rec .pic{top:140px}
+}
+@media(max-width:900px){
+ .latest,.rec{grid-template-columns:minmax(0,1fr)}
+ .rec .pic{position:static}
+}
+@media(max-width:640px){
+ .strip4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .post{grid-template-columns:110px minmax(0,1fr);gap:14px}
+ .post img,.post .ph{width:110px}
+ .post h3{font-size:21px}
+ .post p{display:none}
+ .admin .row{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="strip">Over <b id="cnt">90</b> utprøvde oppskrifter fra Thereses kjøkken</div>
+<header><div class="wrap bar">
+  <a class="logo" href="#"><b>thereses</b><i>oppskrifter</i></a>
+  <nav class="cats" id="nav" aria-label="Kategorier"></nav>
+  <button class="sbtn" id="sbtn" aria-label="Søk"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+</div></header>
+<main id="app"><div class="wrap" style="padding:60px 20px">Laster oppskrifter …</div></main>
+<footer><div class="wrap">
+  <div><span class="script">thereses oppskrifter</span><br>Hverdagsmat, bakst og kaker fra Thereses kjøkken.<br><span class="small">© 2017–<span id="yr"></span> Thereses oppskrifter. Alle rettigheter forbeholdt.</span></div>
+  <div><a href="#admin" id="alink" hidden>Admin – legg inn oppskrift</a></div>
+</div></footer>
+
+<script>
+{
+const app=document.getElementById('app'), nav=document.getElementById('nav');
+document.getElementById('yr').textContent=new Date().getFullYear();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M9 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg>';
+let D={categories:[],recipes:[]}, base=[], extra={}, db=null, isAdmin=false;
+
+// Kun vår egen hvitelistede HTML fra originalsiden; nye oppskrifter bygges fra ren tekst.
+const SAFE=/^(h[1-4]|p|ul|ol|li|strong|em|br)$/;
+function clean(html){
+  const doc=new DOMParser().parseFromString('<div>'+html+'</div>','text/html');
+  const walk=n=>{for(const c of [...n.childNodes]){if(c.nodeType===1){if(!SAFE.test(c.tagName.toLowerCase())){c.replaceWith(...c.childNodes);continue}[...c.attributes].forEach(a=>c.removeAttribute(a.name));walk(c)}else if(c.nodeType!==3)c.remove()}};
+  const root=doc.body.firstChild;walk(root);return root.innerHTML;
+}
+function textToHtml(r){
+  const ing=(r.ingredients||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  const steps=(r.steps||'').split(/\n\s*\n|\n/).map(s=>s.trim()).filter(Boolean);
+  return [(r.intro?'<p>'+esc(r.intro)+'</p>':''),(ing.length?'<h3>Ingredienser</h3><ul>'+ing.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>':''),(steps.length?'<h3>Slik gjør du</h3>'+steps.map(s=>'<p>'+esc(s)+'</p>').join(''):'')];
+}
+function all(){
+  const m=new Map(base.map(r=>[r.id,r]));
+  for(const [id,r] of Object.entries(extra)){
+    if(r.deleted){m.delete(id);continue}
+    m.set(id,{id,title:r.title,cat:r.cat,sub:r.sub||null,imgs:r.img?[r.img]:(m.get(id)?.imgs||[]),html:textToHtml(r),custom:true,added:r.added||0,raw:r});
+  }
+  return [...m.values()];
+}
+const cat=id=>D.categories.find(c=>c.id===id);
+const subName=(c,s)=>c?.subs.find(x=>x.id===s)?.name;
+const card=r=>{const c=cat(r.cat);return `<a class="card" href="#r-${esc(r.id)}"><div class="ph">${r.imgs[0]?`<img loading="lazy" src="${esc(r.imgs[0])}" alt="">`:ICON}</div><div class="tx"><b>${esc(r.title)}</b><small>${esc(subName(c,r.sub)||c?.name||'')}</small></div></a>`};
+const firstImg=list=>list.find(r=>r.imgs[0])?.imgs[0];
+
+function renderNav(h){
+  nav.innerHTML=D.categories.map(c=>`<a href="#${c.id}" ${h===c.id||h.startsWith(c.id+'--')?'aria-current="page"':''}>${esc(c.name)}</a>`).join('');
+}
+
+const plain=r=>{const d=new DOMParser().parseFromString('<div>'+r.html.join(' ')+'</div>','text/html');return d.body.textContent.replace(/\s+/g,' ').trim()};
+function home(q=''){
+  const R=all(), withImg=R.filter(r=>r.imgs[0]);
+  const pick=n=>{const out=[];for(const c of D.categories){const r=withImg.find(x=>x.cat===c.id&&!out.includes(x));if(r)out.push(r);if(out.length===n)break}return out};
+  const top=pick(4);
+  const latest=[...R].filter(r=>r.imgs[0]).sort((a,b)=>(b.added||0)-(a.added||0)).slice(0,1).concat(withImg.filter((_,i)=>i%9===4)).filter((r,i,a)=>a.indexOf(r)===i).slice(0,4);
+  const side=withImg.filter(r=>!latest.includes(r)&&!top.includes(r)).filter((_,i)=>i%5===1).slice(0,4);
+  const kaker=cat('kaker');
+  app.innerHTML=`
+  <div class="tag"><span class="caps">Enkle oppskrifter laget for</span><span class="script">ekte, vanlig hverdagsliv.</span></div>
+  <div class="strip4">${top.map(r=>`<a href="#r-${esc(r.id)}"><img src="${esc(r.imgs[0])}" alt="${esc(r.title)}"><span class="label caps">${esc(cat(r.cat).name)}</span></a>`).join('')}</div>
+  <div class="rounds">${D.categories.flatMap(c=>[c,...c.subs.map(s=>({...s,parent:c}))]).map(c=>{const id=c.parent?c.parent.id+'--'+c.id:c.id;const rs=R.filter(r=>c.parent?r.sub===c.id:r.cat===c.id);const im=firstImg(rs)||c.imgs[0];return `<a href="#${id}">${im?`<img loading="lazy" src="${esc(im)}" alt="">`:'<span class="ph"></span>'}<b class="caps">${esc(c.name)}</b></a>`}).join('')}</div>
+  <div class="findbar"><div class="wrap">
+    <form class="search" id="sf" role="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Søk i oppskriftene" aria-label="Søk" value="${esc(q)}"></form>
+    <span class="script">eller</span>
+    <a class="btn" href="#alle">+ Se alle oppskrifter</a>
+  </div></div>
+  <section id="res" hidden><div class="wrap"><div class="shead"><h2 id="resh"></h2></div><div class="grid" id="resg"></div></div></section>
+  <section><div class="wrap latest">
+    <div><div class="shead"><h2>Det siste og beste</h2></div>
+    ${latest.map(r=>`<a class="post" href="#r-${esc(r.id)}"><img loading="lazy" src="${esc(r.imgs[0])}" alt=""><div><small class="caps">${esc(cat(r.cat).name)}</small><h3>${esc(r.title)}</h3><p>${esc(plain(r).slice(0,180))}</p><span class="caps more">Les oppskriften</span></div></a>`).join('')}
+    </div>
+    <div class="side">${side.slice(0,2).map(r=>`<a href="#r-${esc(r.id)}"><img loading="lazy" src="${esc(r.imgs[0])}" alt="${esc(r.title)}"></a>`).join('')}
+      <a class="box" href="#kaker"><span class="script">${kaker?R.filter(r=>r.cat==='kaker').length:''} deilige</span><b>Kaker</b></a>
+      ${side.slice(2).map(r=>`<a href="#r-${esc(r.id)}"><img loading="lazy" src="${esc(r.imgs[0])}" alt="${esc(r.title)}"></a>`).join('')}</div>
+  </div></section>
+  ${D.categories.filter(c=>['middag','gjaerbakst'].includes(c.id)).map(c=>{const rs=R.filter(r=>r.cat===c.id&&r.imgs[0]).slice(0,4);return `<section style="padding-top:0"><div class="wrap"><div class="shead"><h2>${esc(c.name)}</h2><a class="caps" style="color:var(--gold);text-decoration:none" href="#${c.id}">Se alle →</a></div><div class="grid">${rs.map(card).join('')}</div></div></section>`}).join('')}`;
+  const draw=()=>{
+    const qq=document.getElementById('q').value.trim().toLowerCase(), box=document.getElementById('res');
+    if(!qq){box.hidden=true;return}
+    const list=all().filter(r=>(r.title+' '+plain(r)).toLowerCase().includes(qq)).sort((a,b)=>a.title.localeCompare(b.title,'no'));
+    box.hidden=false;document.getElementById('resh').textContent=`Treff på «${qq}» (${list.length})`;
+    document.getElementById('resg').innerHTML=list.map(card).join('')||'<div class="empty">Ingen oppskrifter passer søket.</div>';
+  };
+  document.getElementById('sf').onsubmit=e=>{e.preventDefault();draw();document.getElementById('res').scrollIntoView({behavior:'smooth'})};
+  document.getElementById('q').oninput=draw;
+  draw();
+}
+
+function everything(){
+  const R=all();
+  app.innerHTML=`<div class="chead"><div class="wrap"><div class="crumb"><a href="#">Forside</a> › Alle oppskrifter</div><h1>Alle oppskrifter</h1><p class="intro">${R.length} oppskrifter</p></div></div>
+  <section style="padding-top:28px"><div class="wrap"><div class="chips" id="chips" style="margin-bottom:26px"><button class="chip" aria-pressed="true" data-c="">Alle</button>${D.categories.map(c=>`<button class="chip" aria-pressed="false" data-c="${c.id}">${esc(c.name)}</button>`).join('')}</div><div class="grid" id="all"></div></div></section>`;
+  let fc='';
+  const draw=()=>{document.getElementById('all').innerHTML=all().filter(r=>!fc||r.cat===fc).sort((a,b)=>a.title.localeCompare(b.title,'no')).map(card).join('')};
+  document.getElementById('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;fc=b.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
+  draw();
+}
+
+function category(id){
+  const c=cat(id); if(!c) return home();
+  const R=all().filter(r=>r.cat===id);
+  const loose=R.filter(r=>!r.sub);
+  app.innerHTML=`<div class="chead"><div class="wrap"><div class="crumb"><a href="#">Forside</a> › ${esc(c.name)}</div><h1>${esc(c.name)}</h1>${c.intro.length?`<div class="intro body">${c.intro.map(clean).join('')}</div>`:''}<p style="margin:0;color:var(--mute)">${R.length} oppskrifter</p></div></div>
+  <section style="padding-top:28px"><div class="wrap">
+    ${c.subs.map(s=>{const rs=R.filter(r=>r.sub===s.id);return `<h2 class="subhead" id="${c.id}--${s.id}">${esc(s.name)}</h2>${s.intro.length?`<div class="intro body">${s.intro.map(clean).join('')}</div>`:''}<div class="grid">${rs.map(card).join('')}</div>`}).join('')}
+    ${c.subs.length&&loose.length?`<h2 class="subhead">Flere oppskrifter</h2>`:''}
+    <div class="grid">${loose.sort((a,b)=>a.title.localeCompare(b.title,'no')).map(card).join('')}</div>
+    ${R.length?'':'<div class="empty">Ingen oppskrifter her ennå.</div>'}
+  </div></section>`;
+}
+
+function recipe(id){
+  const R=all(), r=R.find(x=>x.id===id); if(!r){app.innerHTML='<div class="wrap" style="padding:60px 20px"><h1>Fant ikke oppskriften</h1><a href="#">Til forsiden</a></div>';return}
+  const c=cat(r.cat), sn=subName(c,r.sub);
+  const rel=R.filter(x=>x.cat===r.cat&&x.id!==r.id&&x.imgs[0]).slice(0,4);
+  app.innerHTML=`<div class="wrap"><div class="rec">
+    <div class="pic">${r.imgs[0]?`<img src="${esc(r.imgs[0])}" alt="${esc(r.title)}">`:`<div class="card"><div class="ph" style="aspect-ratio:4/3">${ICON}</div></div>`}
+      ${r.imgs.length>1?`<div class="more">${r.imgs.slice(1).map(i=>`<img loading="lazy" src="${esc(i)}" alt="">`).join('')}</div>`:''}</div>
+    <div>
+      <div class="crumb"><a href="#">Forside</a> › <a href="#${c?.id}">${esc(c?.name)}</a>${sn?` › ${esc(sn)}`:''}</div>
+      <h1>${esc(r.title)}</h1>
+      <div class="tools"><button class="btn gold" id="copy">Kopier oppskrift</button><button class="btn ghost" id="reset">Nullstill avkryssing</button>${isAdmin?`<a class="btn ghost" href="#admin-${esc(r.id)}">Rediger</a>`:''}</div>
+      <div class="card-box"><span class="script">slik lager du den</span><div class="body" id="body">${(r.custom?r.html.join(''):r.html.map(clean).join(''))||'<p style="color:var(--mute)">Oppskriften kommer snart.</p>'}</div></div>
+    </div>
+  </div></div>
+  ${rel.length?`<section class="related"><div class="wrap"><div class="shead"><h2>Mer fra ${esc(c?.name)}</h2></div><div class="grid">${rel.map(card).join('')}</div></div></section>`:''}`;
+  const body=document.getElementById('body');
+  body.onclick=e=>{const li=e.target.closest('li');if(li)li.classList.toggle('done')};
+  document.getElementById('reset').onclick=()=>body.querySelectorAll('li.done').forEach(l=>l.classList.remove('done'));
+  document.getElementById('copy').onclick=async e=>{try{await navigator.clipboard.writeText(r.title+'\n\n'+body.innerText);e.target.textContent='Kopiert!'}catch{e.target.textContent='Kunne ikke kopiere'}};
+}
+
+function shrink(file){
+  return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,900/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);let q=.8,u;do{u=cv.toDataURL('image/jpeg',q);q-=.1}while(u.length>180000&&q>.3);res(u)};img.onerror=rej;img.src=URL.createObjectURL(file)});
+}
+
+function admin(editId){
+  const R=all(), ed=editId?R.find(r=>r.id===editId):null, raw=ed?.raw;
+  const opts=D.categories.map(c=>`<option value="${c.id}" ${ed?.cat===c.id?'selected':''}>${esc(c.name)}</option>${c.subs.map(s=>`<option value="${c.id}|${s.id}" ${ed?.cat===c.id&&ed?.sub===s.id?'selected':''}>${esc(c.name)} › ${esc(s.name)}</option>`).join('')}`).join('');
+  const mine=Object.entries(extra).filter(([,r])=>!r.deleted);
+  app.innerHTML=`<div class="wrap admin">
+    <div class="crumb"><a href="#">Forside</a> › Admin</div>
+    <h1 style="font-size:44px;color:var(--plumt)">${ed?'Rediger oppskrift':'Ny oppskrift'}</h1>
+    ${db?'':'<p class="note">Lagring er ikke tilgjengelig her (du må være logget inn som eier av siden).</p>'}
+    ${ed&&!ed.custom?'<p class="note">Dette er en oppskrift fra den gamle siden. Lagrer du, erstattes den av din nye versjon.</p>':''}
+    <form id="f">
+      <label for="t">Tittel</label><input id="t" required value="${esc(ed?.title||'')}">
+      <div class="row"><div><label for="c">Kategori</label><select id="c">${opts}</select></div>
+      <div><label for="im">Bilde</label><input id="im" type="file" accept="image/*"></div></div>
+      <div class="prev" id="prev">${ed?.imgs[0]?`<img src="${esc(ed.imgs[0])}" alt="">`:''}</div>
+      <label for="in">Kort innledning (valgfritt)</label><input id="in" value="${esc(raw?.intro||'')}">
+      <label for="ing">Ingredienser – én per linje</label><textarea id="ing" placeholder="2 dl havregryn&#10;2 egg">${esc(raw?.ingredients||'')}</textarea>
+      <label for="st">Fremgangsmåte – ett steg per linje</label><textarea id="st">${esc(raw?.steps||'')}</textarea>
+      <div class="tools" style="margin-top:20px"><button class="btn">${ed?'Lagre endringer':'Publiser oppskrift'}</button>${ed?`<button type="button" class="btn ghost" id="del">Slett oppskrift</button>`:''}</div>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+    ${mine.length?`<div class="alist"><h2>Lagt inn via admin (${mine.length})</h2>${mine.map(([id,r])=>`<div><a href="#r-${esc(id)}">${esc(r.title)}</a><a class="btn ghost" href="#admin-${esc(id)}">Rediger</a></div>`).join('')}</div>`:''}
+  </div>`;
+  let img=null; const msg=document.getElementById('msg');
+  document.getElementById('im').onchange=async e=>{const f=e.target.files[0];if(!f)return;msg.textContent='Behandler bilde …';try{img=await shrink(f);document.getElementById('prev').innerHTML=`<img src="${img}" alt="">`;msg.textContent=''}catch{msg.textContent='Kunne ikke lese bildet.'}};
+  document.getElementById('f').onsubmit=async e=>{
+    e.preventDefault(); if(!db){msg.textContent='Lagring er ikke tilgjengelig.';return}
+    const [c,s]=document.getElementById('c').value.split('|');
+    const title=document.getElementById('t').value.trim();
+    const id=ed?.id||(title.toLowerCase().normalize('NFD').replace(/æ/g,'ae').replace(/ø/g,'o').replace(/å/g,'a').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+Date.now().toString(36));
+    const doc={title,cat:c,sub:s||null,intro:document.getElementById('in').value.trim(),ingredients:document.getElementById('ing').value,steps:document.getElementById('st').value,added:raw?.added||Date.now()};
+    const im=img||raw?.img||(ed&&!ed.custom?ed.imgs[0]:null); if(im)doc.img=im;
+    msg.textContent='Lagrer …';
+    try{await db.doc('recipes/'+id).set(doc);location.hash='r-'+id}catch(err){msg.textContent='Kunne ikke lagre: '+(err?.message||'ingen tilgang')}
+  };
+  const del=document.getElementById('del');
+  if(del)del.onclick=async()=>{
+    if(del.dataset.sure!=='1'){del.dataset.sure='1';del.textContent='Trykk igjen for å slette';return}
+    try{await db.doc('recipes/'+ed.id).set({deleted:true,title:ed.title,cat:ed.cat});location.hash=ed.cat}catch(err){msg.textContent='Kunne ikke slette: '+(err?.message||'ingen tilgang')}
+  };
+}
+
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  renderNav(h);
+  if(h.startsWith('r-')) recipe(h.slice(2));
+  else if(h==='admin') admin();
+  else if(h==='alle') everything();
+  else if(h.startsWith('admin-')) admin(h.slice(6));
+  else if(h.includes('--')){category(h.split('--')[0]);document.getElementById(h)?.scrollIntoView()}
+  else if(cat(h)) category(h);
+  else home();
+  if(!h.includes('--'))scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+document.getElementById('sbtn').onclick=()=>{if(location.hash&&location.hash!=='#'){location.hash='';setTimeout(()=>document.getElementById('q')?.focus(),50)}else{document.getElementById('q')?.focus()}};
+
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;base=d.recipes;document.getElementById('cnt').textContent=Math.floor(d.recipes.length/10)*10;route()}).catch(()=>{app.innerHTML='<div class="wrap" style="padding:60px 20px">Kunne ikke laste oppskriftene.</div>'});
+
+// Nye/endrede oppskrifter fra admin ligger i databasen
+(async()=>{
+  try{
+    db=await window.claude?.use?.('db'); if(!db)return;
+    db.collection('recipes').onSnapshot(s=>{extra={};s.docs.forEach(d=>extra[d.id]=d.data());if(D.recipes.length&&!document.activeElement?.closest('form'))route()},()=>{});
+    try{const u=await window.claude.use('user');isAdmin=!!(await u?.canEdit?.())||!!(await u?.isOwner?.());if(isAdmin){document.getElementById('alink').hidden=false;route()}}catch{}
+  }catch{}
+})();
+}
+</script>
+</body>
+</html>

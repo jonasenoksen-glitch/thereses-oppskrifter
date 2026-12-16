@@ -1,0 +1,59 @@
+media:
+  input: site/img
+  output: img
+content:
+  - name: oppskrifter
+    label: Oppskrifter
+    type: collection
+    path: oppskrifter
+    format: json
+    filename: "{primary}.json"
+    view:
+      fields: [tittel, kategori, dato]
+      primary: tittel
+      sort: [tittel, dato]
+    fields:
+      - { name: tittel, label: Tittel, type: string, required: true }
+      - name: kategori
+        label: Kategori
+        type: select
+        required: true
+        options:
+          values:
+            - { value: "frokost", label: "Frokost" }
+            - { value: "middag", label: "Middag" }
+            - { value: "middag/suppe", label: "Middag › Suppe" }
+            - { value: "vegetarmiddag", label: "Vegetarmiddag" }
+            - { value: "dessert", label: "Dessert" }
+            - { value: "smaretter-og-tilbehor", label: "Småretter og tilbehør" }
+            - { value: "gjaerbakst", label: "Gjærbakst" }
+            - { value: "gjaerbakst/sot-hvetebakst", label: "Gjærbakst › Søt hvetebakst" }
+            - { value: "kaker", label: "Kaker" }
+            - { value: "konfekt", label: "Konfekt" }
+      - { name: bilder, label: Bilder (første vises som hovedbilde), type: image, list: true }
+      - { name: innhold, label: "Oppskrift (ingredienser og fremgangsmåte)", type: rich-text }
+      - { name: dato, label: Dato lagt inn (nyeste vises først på forsiden), type: date }
+  - name: kategorier
+    label: Kategorier
+    type: file
+    path: kategorier.json
+    format: json
+    fields:
+      - name: kategorier
+        label: Kategorier
+        type: object
+        list: true
+        fields:
+          - { name: id, label: ID (brukes i lenker – ikke endre), type: string }
+          - { name: navn, label: Navn, type: string }
+          - { name: intro, label: Innledning, type: rich-text }
+          - { name: bilde, label: Bilde, type: image }
+          - name: under
+            label: Underkategorier
+            type: object
+            list: true
+            fields:
+              - { name: id, label: ID, type: string }
+              - { name: navn, label: Navn, type: string }
+              - { name: intro, label: Innledning, type: rich-text }
+              - { name: bilde, label: Bilde, type: image }
