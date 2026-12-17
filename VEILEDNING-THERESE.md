@@ -1,6 +1,6 @@
 # Slik legger du inn en ny oppskrift
 
-**Nettsiden:** https://jonasenoksen-glitch.github.io/thereses-oppskrifter/
+**Nettsiden:** https://theresesoppskrifter.no/
 **Admin:** https://app.pagescms.org
 
 ## Første gang
