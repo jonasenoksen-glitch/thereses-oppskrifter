@@ -4,7 +4,9 @@
   "bilder": [
     "img/refried-beans.jpg"
   ],
-  "innhold": "<p>For 4-6 personer</p><ul><li>2 bokser kidneybeans</li><li>1 finhakket løk</li><li>2 fedd hvitløk, finhakket</li><li>1 ss spisskumin</li><li>1 tomat, grovhakket</li><li>1 ss tomatpure</li><li>salt og pepper</li><li>olivenolje for steking</li></ul><p>Fres løk og hvitløk myke i en gryte. Ha i spisskumin og stek det et halvt minuttstid mens du rører. Tilsett tomat og la det steke til tomatene er myke og det meste av saften er dampet bort. Tilsett tomatpure. Tilsett en boks bønner med lake og en uten. La bønnene koke opp, slå ned varmen og la det småkoke en 10 minutters tid. Smak til med salt og pepper. Har du litt chilipulver er det ingenting i veien å bruke det og.</p><p>Bønnene kan serveres direkte fra gryta. Alternativt kan du helle de i en form, strø litt ost på toppen og gratinere det før servering.</p>",
+  "innhold": "<ul><li>2 bokser kidneybeans</li><li>1 finhakket løk</li><li>2 fedd hvitløk, finhakket</li><li>1 ss spisskumin</li><li>1 tomat, grovhakket</li><li>1 ss tomatpure</li><li>salt og pepper</li><li>olivenolje for steking</li></ul><p>Fres løk og hvitløk myke i en gryte. Ha i spisskumin og stek det et halvt minuttstid mens du rører. Tilsett tomat og la det steke til tomatene er myke og det meste av saften er dampet bort. Tilsett tomatpure. Tilsett en boks bønner med lake og en uten. La bønnene koke opp, slå ned varmen og la det småkoke en 10 minutters tid. Smak til med salt og pepper. Har du litt chilipulver er det ingenting i veien å bruke det og.</p><p>Bønnene kan serveres direkte fra gryta. Alternativt kan du helle de i en form, strø litt ost på toppen og gratinere det før servering.</p>",
   "dato": "",
-  "nr": 57
+  "nr": 57,
+  "porsjoner": 4,
+  "porsjonstype": "personer"
 }

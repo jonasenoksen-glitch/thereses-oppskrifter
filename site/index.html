@@ -119,6 +119,19 @@ section{padding:48px 0}
 .body li::before{content:"";position:absolute;left:2px;top:12px;width:18px;height:18px;border:2px solid var(--gold);border-radius:50%}
 .body li.done{color:var(--mute);text-decoration:line-through}
 .body li.done::before{background:var(--gold)}
+.body ol{list-style:none;padding:0;margin:0 0 14px;counter-reset:s}
+.body ol li{counter-increment:s;padding-left:40px}
+.body ol li::before{content:counter(s);width:24px;height:24px;top:8px;left:0;display:grid;place-items:center;font:700 13px/1 Jost,sans-serif;color:var(--plumt);border-color:var(--gold)}
+.body ol li.done::before{color:#fff}
+.yield{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 18px;padding:12px 16px;background:var(--cream,#f6f3ee);border-radius:6px}
+.yield .lbl{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+.yield button{width:36px;height:36px;border-radius:50%;border:2px solid var(--gold);background:#fff;font:700 20px/1 sans-serif;color:var(--plumt);cursor:pointer}
+.yield button:disabled{opacity:.35;cursor:default}
+.yield output{min-width:2.2em;text-align:center;font:800 22px/1 Bitter,serif;color:var(--plumt)}
+.yield .unit{font-weight:600}
+.yield .orig{font-size:13px;color:var(--mute);background:none;border:0;width:auto;height:auto;text-decoration:underline;font-weight:400}
+@media print{.yield button{display:none}}
+
 .body p{margin:.5em 0}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 18px}
 .related{background:var(--soft)}
@@ -279,15 +292,42 @@ function recipe(id){
       <div class="crumb"><a href="#">Forside</a> › <a href="#${c?.id}">${esc(c?.name)}</a>${sn?` › ${esc(sn)}`:''}</div>
       <h1>${esc(r.title)}</h1>
       <div class="tools"><button class="btn gold" id="copy">Kopier oppskrift</button><button class="btn ghost" id="reset">Nullstill avkryssing</button></div>
-      <div class="card-box"><span class="script">slik lager du den</span><div class="body" id="body">${r.html.map(clean).join('')||'<p style="color:var(--mute)">Oppskriften kommer snart.</p>'}</div></div>
+      ${r.yield?`<div class="yield" id="yield"><span class="lbl">Gir</span><button type="button" id="ym" aria-label="Færre">−</button><output id="yn" aria-live="polite"></output><button type="button" id="yp" aria-label="Flere">+</button><span class="unit">${esc(r.yield.unit)}</span><button type="button" class="orig" id="yo" hidden>Tilbake til original</button></div>`:''}<div class="card-box"><span class="script">slik lager du den</span><div class="body" id="body">${r.html.map(clean).join('')||'<p style="color:var(--mute)">Oppskriften kommer snart.</p>'}</div></div>
     </div>
   </div></div>
   ${rel.length?`<section class="related"><div class="wrap"><div class="shead"><h2>Mer fra ${esc(c?.name)}</h2></div><div class="grid">${rel.map(card).join('')}</div></div></section>`:''}`;
   const body=document.getElementById('body');
   body.onclick=e=>{const li=e.target.closest('li');if(li)li.classList.toggle('done')};
   document.getElementById('reset').onclick=()=>body.querySelectorAll('li.done').forEach(l=>l.classList.remove('done'));
+  if(r.yield)initYield(body,r.yield);
   document.getElementById('copy').onclick=async e=>{try{await navigator.clipboard.writeText(r.title+'\n\n'+body.innerText);e.target.textContent='Kopiert!'}catch{e.target.textContent='Kunne ikke kopiere'}};
 }
+
+const NUM=String.raw`(\d{1,3}\.\d{3}(?!\d)|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?\s*[½¼¾]|\d+(?:[.,]\d+)?|[½¼¾⅓])`;
+const QRE=new RegExp(NUM+String.raw`(\s*[-–]\s*`+NUM+String.raw`)?(?=\s*(?!grader|°|cm|mm|min|minutt|time|timer|%|prosent|år\b)([a-zA-ZæøåÆØÅ(]))`,'g');
+const parseQ=t=>{t=t.trim();const F={'½':.5,'¼':.25,'¾':.75,'⅓':1/3};let m;
+  if(/^\d{1,3}\.\d{3}$/.test(t))return +t.replace('.','');
+  if(m=t.match(/^(\d+)\s+(\d+)\/(\d+)$/))return +m[1]+m[2]/m[3];
+  if(m=t.match(/^(\d+)\/(\d+)$/))return m[1]/m[2];
+  if(m=t.match(/^(\d+(?:[.,]\d+)?)\s*([½¼¾])$/))return +m[1].replace(',','.')+F[m[2]];
+  if(F[t])return F[t];return +t.replace(',','.')};
+const fmtQ=(v,unit)=>{const u=(unit||'').toLowerCase();
+  if(/^(egg|eggeplomm|eggehvit)/.test(u))return String(Math.max(1,Math.round(v)));
+  if(/^(g|gr|gram|ml)\b/.test(u))v=v>=200?Math.round(v/10)*10:v>=20?Math.round(v/5)*5:Math.round(v);
+  else if(/^(kg|l|liter)\b/.test(u))v=Math.round(v*10)/10;
+  else if(/^dl\b/.test(u))v=v>=10?Math.round(v):Math.round(v*4)/4;
+  else v=v>=4?Math.round(v):Math.round(v*4)/4;
+  if(v<=0)v=.25;const w=Math.floor(v),fr=+(v-w).toFixed(2),FR={.25:'¼',.5:'½',.75:'¾'};
+  if(FR[fr])return (w?w+' ':'')+FR[fr];return String(+v.toFixed(1)).replace('.',',')};
+function initYield(body,y){
+  const base=y.n,lis=[...body.querySelectorAll('ul li')];
+  const nodes=lis.flatMap(li=>{const w=document.createTreeWalker(li,NodeFilter.SHOW_TEXT);const a=[];while(w.nextNode())a.push(w.currentNode);return a}).map(n=>[n,n.nodeValue]);
+  let cur=base;const step=base>=12?Math.max(1,Math.round(base/12)):1,min=step;
+  const out=document.getElementById('yn'),m=document.getElementById('ym'),o=document.getElementById('yo');
+  const show=()=>{out.textContent=String(+cur.toFixed(2)).replace('.',',');m.disabled=cur-step<min-1e-9;o.hidden=cur===base;const f=cur/base;
+    for(const [n,orig] of nodes){n.nodeValue=f===1?orig:orig.replace(QRE,(all,a,rng,b,unitStart,off,str)=>{const unit=str.slice(off+all.length).trim().split(/\s/)[0];
+      const sa=fmtQ(parseQ(a)*f,unit);if(!rng)return sa;const sep=rng.match(/\s*[-–]\s*/)[0];return sa+sep+fmtQ(parseQ(b)*f,unit)})}};
+  m.onclick=()=>{cur=Math.max(min,cur-step);show()};document.getElementById('yp').onclick=()=>{cur+=step;show()};o.onclick=()=>{cur=base;show()};show()}
 
 const T='Thereses oppskrifter';
 function setTitle(t){document.title=t?t+' – '+T:T}

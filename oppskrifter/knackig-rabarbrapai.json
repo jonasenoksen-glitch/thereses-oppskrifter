@@ -4,7 +4,9 @@
   "bilder": [
     "img/knackig-rabarbrapai.jpg"
   ],
-  "innhold": "<ul><li>2 dl havregryn</li><li>2 dl sukker</li><li>1 3/4 dl hvetemel</li><li>1/2 tsk bakpulver</li><li>1 tsk vaniljesukker</li><li>1 krm salt</li><li>125 g smør</li><li>1/2 dl fløte</li><li>1/2 dl lys sirup</li><li>500 g rabarbra</li></ul><p>smör till formen</p><p>Sätt ugnen på 150°C.Blanda alla torra ingredienser i en bunke.Smält smöret i en kastrull tillsammans med grädde och sirap. Blanda ner de torra ingredienserna.Ansa och skär rabarbern i ca 4 cm stora bitar. Lägg dem i en smord pajform ca 28 cm i diameter (för 6 port). Bred på smeten.Grädda pajen mitt i ugnen 40–50 minuter, tills den fått fin färg.</p>",
+  "innhold": "<ul><li>2 dl havregryn</li><li>2 dl sukker</li><li>1 3/4 dl hvetemel</li><li>1/2 ts bakepulver</li><li>1 ts vaniljesukker</li><li>1 krm salt</li><li>125 g smør</li><li>1/2 dl fløte</li><li>1/2 dl lys sirup</li><li>500 g rabarbra</li><li>smør til formen</li></ul><ol><li>Sett ovnen på 150 °C.</li><li>Bland alle de tørre ingrediensene i en bolle.</li><li>Smelt smøret i en kjele sammen med fløte og sirup. Bland inn de tørre ingrediensene.</li><li>Rens rabarbraen og skjær den i ca. 4 cm store biter. Legg dem i en smurt paiform, ca. 28 cm i diameter (til 6 porsjoner). Fordel røren over.</li><li>Stek paien midt i ovnen i 40–50 minutter, til den har fått fin farge.</li></ol>",
   "dato": "",
-  "nr": 49
+  "nr": 49,
+  "porsjoner": 6,
+  "porsjonstype": "porsjoner"
 }
