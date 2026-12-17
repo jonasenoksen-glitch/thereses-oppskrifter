@@ -315,17 +315,18 @@ const fmtQ=(v,unit)=>{const u=(unit||'').toLowerCase();
   if(/^(egg|eggeplomm|eggehvit)/.test(u))return String(Math.max(1,Math.round(v)));
   if(/^(g|gr|gram|ml)\b/.test(u))v=v>=200?Math.round(v/10)*10:v>=20?Math.round(v/5)*5:Math.round(v);
   else if(/^(kg|l|liter)\b/.test(u))v=Math.round(v*10)/10;
+  else if(/^(stk|st|stykk|boks|bokser|pakke|pakker|pk|fedd|neve|never)\b/.test(u))v=v>=4?Math.round(v):Math.max(.5,Math.round(v*2)/2);
   else if(/^dl\b/.test(u))v=v>=10?Math.round(v):Math.round(v*4)/4;
   else v=v>=4?Math.round(v):Math.round(v*4)/4;
   if(v<=0)v=.25;const w=Math.floor(v),fr=+(v-w).toFixed(2),FR={.25:'¼',.5:'½',.75:'¾'};
   if(FR[fr])return (w?w+' ':'')+FR[fr];return String(+v.toFixed(1)).replace('.',',')};
 function initYield(body,y){
   const base=y.n,lis=[...body.querySelectorAll('ul li')];
-  const nodes=lis.flatMap(li=>{const w=document.createTreeWalker(li,NodeFilter.SHOW_TEXT);const a=[];while(w.nextNode())a.push(w.currentNode);return a}).map(n=>[n,n.nodeValue]);
+  const nodes=lis.flatMap(li=>{const w=document.createTreeWalker(li,NodeFilter.SHOW_TEXT);const a=[];const egg=/\begg(?!e?hvit|e?plomm)|eggeplomm|eggehvit/i.test(li.textContent);while(w.nextNode())a.push([w.currentNode,egg]);return a}).map(([n,e])=>[n,n.nodeValue,e]);
   let cur=base;const step=base>=12?Math.max(1,Math.round(base/12)):1,min=step;
   const out=document.getElementById('yn'),m=document.getElementById('ym'),o=document.getElementById('yo');
   const show=()=>{out.textContent=String(+cur.toFixed(2)).replace('.',',');m.disabled=cur-step<min-1e-9;o.hidden=cur===base;const f=cur/base;
-    for(const [n,orig] of nodes){n.nodeValue=f===1?orig:orig.replace(QRE,(all,a,rng,b,unitStart,off,str)=>{const unit=str.slice(off+all.length).trim().split(/\s/)[0];
+    for(const [n,orig,egg] of nodes){n.nodeValue=f===1?orig:orig.replace(QRE,(all,a,rng,b,unitStart,off,str)=>{let unit=str.slice(off+all.length).trim().split(/\s/)[0];if(egg&&/^(stk|st|stykk|$)/i.test(unit))unit='egg';
       const sa=fmtQ(parseQ(a)*f,unit);if(!rng)return sa;const sep=rng.match(/\s*[-–]\s*/)[0];return sa+sep+fmtQ(parseQ(b)*f,unit)})}};
   m.onclick=()=>{cur=Math.max(min,cur-step);show()};document.getElementById('yp').onclick=()=>{cur+=step;show()};o.onclick=()=>{cur=base;show()};show()}
 

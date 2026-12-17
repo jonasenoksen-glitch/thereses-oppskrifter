@@ -6,5 +6,7 @@
   ],
   "innhold": "<h3>Ingredienser:</h3><ul><li>8 egg</li><li>1 boks cottage cheese</li><li>6 dl havregryn</li><li>4 dl melk</li><li>En ts salt</li><li>4 ts bakepulver</li></ul><h3>Fremgangsmåte:</h3><p>Ha ingrediensene i en bolle og mix sammen med en stavmixer</p><p>La røren svelle ca 10 minutter</p><p>Ha litt smør eller olje i pannen og stek små lapper på middels varme</p><p>Snu lappene når du ser at det bobler på toppen</p>",
   "dato": "",
-  "nr": 10
+  "nr": 10,
+  "porsjoner": 30,
+  "porsjonstype": "lapper"
 }
